@@ -1,287 +1,337 @@
-PhishGuard --- Phishing Website Detection Using Machine Learning
-Project status: Core 30-feature machine-learning model trained;
-URL feature extraction and end-user application integration are in
-progress.
+🛡️ PhishGuard — AI-Powered Phishing Website Detection
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/XGBoost-Classifier-orange?logo=python&logoColor=white" alt="XGBoost">
+  <img src="https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/SHAP-Explainable%20AI-8A2BE2" alt="SHAP">
+  <img src="https://img.shields.io/badge/Status-Research%20Prototype-yellow" alt="Project status">
+</p><p align="center">
+  <b>Detect suspicious websites. Understand model predictions. Make safer browsing decisions.</b>
+</p>PhishGuard is a machine-learning research prototype that classifies websites as potentially phishing or legitimate using website and URL characteristics. It uses an XGBoost classifier trained on the UCI Phishing Websites dataset and provides a Streamlit dashboard with phishing-probability estimates and SHAP-based explanations.
+[!IMPORTANT]
+PhishGuard is an academic prototype, not a production security product. Five live-input features currently use training-data-derived fallback values when external information is unavailable. The reported offline test metrics do not establish the accuracy of the live URL pipeline. A “Legitimate” result is not a guarantee that a website is safe.
 
-1. Overview
-PhishGuard is an academic machine-learning project focused on
-identifying potentially phishing websites using URL- and webpage-related
-characteristics. The project uses the UCI Phishing Websites dataset
-and an XGBoost classifier.
+✨ Features
+- URL scanning: Enter a website URL through the Streamlit interface.
+- Machine-learning classification: XGBoost predicts the phishing class.
+- Phishing probability: Displays the model's estimated phishing probability.
+- SHAP explainability: Shows the five strongest feature contributions for a prediction.
+- Domain information: Uses WHOIS where available to retrieve domain age and registration information.
+- Fallback transparency: Tracks unavailable features and warns when fallback values are used.
+- Interactive dashboard: Presents scan results and explanations in a browser-based interface.
+🧩 Problem Statement
+Phishing websites imitate legitimate websites and services to trick visitors into revealing credentials, financial information, or other sensitive data. Users may not recognize suspicious URL structures or webpage characteristics, while manual website inspection is difficult to scale.
 
-The trained model expects 30 engineered input features. A separate
-nine-feature URL-only experiment was also conducted to investigate
-direct URL prediction. That experiment achieved lower performance and is
-retained as a baseline rather than the primary model.
-
-Important status note: The 30-feature classifier has been trained
-and saved. A complete, validated pipeline that accepts an arbitrary live
-URL, extracts all 30 model features, and returns a prediction has not
-yet been completed. Some features require webpage inspection or external
-information and cannot reliably be derived from the URL string alone.
-2. Problem Statement
-Phishing websites imitate legitimate websites or services to deceive
-visitors into revealing credentials, financial information, or other
-sensitive data. Manual inspection is difficult to scale and users may
-not recognize suspicious URL patterns or webpage characteristics.
-
-PhishGuard investigates whether machine-learning classification of
-website characteristics can help distinguish phishing websites from
-legitimate websites.
-3. Objectives
-- Study and prepare a public phishing-website dataset.
-- Explore the dataset and understand its feature representation.
-- Train and evaluate machine-learning classifiers.
+PhishGuard explores whether machine-learning classification of engineered website characteristics can help identify potentially phishing websites and make the model's decision factors easier to understand.
+🎯 Objectives
+- Explore and preprocess a public phishing-website dataset.
+- Train and compare machine-learning classification algorithms.
 - Develop an XGBoost model using 30 dataset features.
-- Investigate URL-only feature extraction as a practical input method.
-- Work toward an application that can accept a URL and present a risk
-  assessment.
-- Document the model's measured performance and limitations honestly.
-4. Dataset
-Source: UCI Machine Learning Repository --- Phishing Websites
-dataset.
-- Number of records: 11,055
-- Number of columns: 31
-- Input features: 30
-- Target column: Result
-- Original target encoding: 1 = Legitimate, -1 = Phishing
-- For phishing-positive binary classification: 1 = Phishing,
-  0 = Legitimate
-The dataset contains engineered characteristics related to URLs,
-domains, webpage content, redirects, forms, scripts, DNS, traffic, and
-external reputation indicators.
+- Build a Python URL and webpage feature-extraction module.
+- Connect the feature extractor to the trained model.
+- Build an interactive Streamlit application.
+- Add SHAP-based model explanations.
+- Evaluate the model using classification metrics and a confusion matrix.
+📊 Dataset
+Source: UCI Machine Learning Repository — Phishing Websites
+Dataset property	Value
+Records	11,055
+Columns	31
+Input features	30
+Target column	Result
+Original legitimate label	1
+Original phishing label	-1
 
-The dataset is not a collection of raw URLs. It contains precomputed
-feature values. Therefore, training on this dataset does not by itself
-create a complete live-URL feature extraction system.
-Data preparation notes
-The dataset was loaded from its ARFF file and converted into a pandas
-DataFrame. The inspected dataset contained no missing values. A
-duplicate analysis found 5,206 duplicate rows (approximately 47.09%).
-There were 64 groups of identical feature combinations with conflicting
-target labels. To reduce identical-feature leakage between partitions,
-group-based splitting was used in the model experiments.
-5. Features
-The primary model uses the following 30 columns, in this order:
-1. having_IP_Address
-2. URL_Length
-3. Shortining_Service
-4. having_At_Symbol
-5. double_slash_redirecting
-6. Prefix_Suffix
-7. having_Sub_Domain
-8. SSLfinal_State
-9. Domain_registeration_length
-10. Favicon
-11. port
-12. HTTPS_token
-13. Request_URL
-14. URL_of_Anchor
-15. Links_in_tags
-16. SFH
-17. Submitting_to_email
-18. Abnormal_URL
-19. Redirect
-20. on_mouseover
-21. RightClick
-22. popUpWidnow
-23. Iframe
-24. age_of_domain
-25. DNSRecord
-26. web_traffic
-27. Page_Rank
-28. Google_Index
-29. Links_pointing_to_page
-30. Statistical_report
-The model expects values consistent with the dataset's original
-encoding. The feature order must be preserved at prediction time.
-6. Model Development
-Several classifiers were explored during development, including Random
-Forest, SVM, and XGBoost. An XGBoost classifier was selected for the
-main saved model.
 
-The project also used a validation partition to select an operating
-threshold for the saved 30-feature model. The saved artifact is named:
-models/phishguard_final.pkl
-The threshold artifact is:
-models/phishguard_threshold.pkl
-The model file was verified to load as an XGBClassifier and to expect
-30 features.
-Main model evaluation
-The saved 30-feature model's reported evaluation on the test partition
-was:
+The dataset contains pre-engineered characteristics relating to URLs, domains, webpage content, forms, redirects, DNS, traffic, and reputation indicators.
+Target encoding
+The original labels are converted for binary classification:
+Original label	Model label	Meaning
+1	0	Legitimate
+-1	1	Phishing
 
-  Metric                 Result
-  Accuracy               94.42%
-Phishing precision     90.26%
-Phishing recall        98.14%
-Phishing F1-score      94.03%
 
-Confusion matrix (class order: Legitimate, Phishing):
+Dataset note: The dataset contains engineered feature values rather than a collection of raw URLs. Training on it does not, by itself, provide a complete live URL feature-extraction system.
+🧪 Feature Engineering
+The primary model expects the following 30 features in the exact training order:
+No.	Feature name
+1	having_IP_Address
+2	URL_Length
+3	Shortining_Service
+4	having_At_Symbol
+5	double_slash_redirecting
+6	Prefix_Suffix
+7	having_Sub_Domain
+8	SSLfinal_State
+9	Domain_registeration_length
+10	Favicon
+11	port
+12	HTTPS_token
+13	Request_URL
+14	URL_of_Anchor
+15	Links_in_tags
+16	SFH
+17	Submitting_to_email
+18	Abnormal_URL
+19	Redirect
+20	on_mouseover
+21	RightClick
+22	popUpWidnow
+23	Iframe
+24	age_of_domain
+25	DNSRecord
+26	web_traffic
+27	Page_Rank
+28	Google_Index
+29	Links_pointing_to_page
+30	Statistical_report
 
-  Actual / Predicted     Legitimate   Phishing
-  Legitimate                  1,150        108
-Phishing                       19      1,001
 
-Evaluation caveat: The test partition had been used for earlier
-exploratory threshold comparisons before the final validation-selected
-threshold was evaluated. Consequently, these figures should be treated
-as development results rather than a fully untouched, independent final
-benchmark. This caveat should be disclosed in presentations and reports.
-7. URL-only experiment
-A separate XGBoost experiment was trained using nine features that were
-considered potentially derivable from a URL:
-- having_IP_Address
-- URL_Length
-- Shortining_Service
-- having_At_Symbol
-- double_slash_redirecting
-- Prefix_Suffix
-- having_Sub_Domain
-- port
-- HTTPS_token
-This experiment used a group-based train/validation/test split:
+The dataset primarily uses categorical values such as -1, 0, and 1. Feature names, order, definitions, and encodings must remain consistent with the training data.
+Feature extraction module
+The extractor is located at:
+src/url_feature_extractor.py
+It includes URL parsing, IP detection, URL-length analysis, shortening-service detection, symbol and domain checks, HTTP/HTTPS and port inspection, webpage HTML inspection, anchor and resource analysis, form analysis, redirect inspection, DNS lookup, and WHOIS-based domain information.
+Handling unavailable features
+The following five features currently use fallback values derived from the training data when the live extractor cannot obtain them:
+- web_traffic
+- Page_Rank
+- Google_Index
+- Links_pointing_to_page
+- Statistical_report
+Occasional WHOIS or webpage retrieval failures may also result in fallback use. The application tracks unavailable features and displays a warning.
+Fallback values are substitutes, not actual observations. Predictions made with fallback values must be treated as experimental. They should not be represented as fully validated real-world phishing assessments.
 
-  Partition      Records
-  Training         9,246
-Validation         655
-Testing          1,154
+🤖 Model Development
+Random Forest, Support Vector Machine (SVM), and XGBoost were explored during development. XGBoost was selected as the primary model.
+Model property	Value
+Algorithm	XGBoost Classifier
+Input features	30
+Saved model	models/phishguard_final.pkl
+Fallback values	models/feature_fallbacks.pkl
+Selected probability threshold	0.22
 
-At a validation-selected threshold of 0.40, the test results were:
 
-  Metric                 Result
-  Accuracy               71.49%
-Phishing precision     53.90%
-Phishing recall        76.49%
-Phishing F1-score      63.24%
-ROC-AUC                78.82%
+The prediction pipeline obtains the probability for model class 1 (Phishing) and applies the selected threshold:
+- Probability ≥ 0.22 → Phishing
+- Probability < 0.22 → Legitimate
+The threshold was selected during model development. It should be re-evaluated using a fresh validation set before deployment.
+📈 Model Evaluation
+The reported 30-feature model results on the project test partition are:
+Metric	Score
+Accuracy	94.42%
+Phishing precision	90.26%
+Phishing recall	98.14%
+Phishing F1-score	94.03%
 
-Confusion matrix (class order: Legitimate, Phishing):
 
-  Actual / Predicted     Legitimate   Phishing
-  Legitimate                    542        242
-Phishing                       87        283
+Classification report
+Class	Precision	Recall	F1-score	Support
+Legitimate	0.98	0.91	0.95	1,258
+Phishing	0.90	0.98	0.94	1,020
+Accuracy			0.94	2,278
+Macro average	0.94	0.95	0.94	2,278
+Weighted average	0.95	0.94	0.94	2,278
 
-These results show that the nine-feature model is weaker than the
-30-feature model. It is retained as an experiment and is not recommended
-as the primary detector.
-8. Feature Extraction and Application Status
-An initial Python function was started to extract URL-level
-characteristics. The first seven implemented heuristics cover IP
-address, URL length, shortening service, @ symbol, double-slash
-redirection pattern, domain hyphen, and subdomain count. Additional
-feature work was started but is not yet complete or validated against
-the UCI feature-generation definitions.
 
-Several of the 30 features require more than the URL text:
-- TLS/certificate and HTTP response inspection
-- HTML and resource inspection
-- Form and anchor analysis
-- DNS and domain-registration information
-- External traffic, ranking, indexing, and reputation sources
-The current extractor is therefore a development component, not a
-validated production feature pipeline. The model should not be used for
-real-world decisions until the complete feature pipeline has been
-implemented and evaluated on representative URLs.
-9. Technology Stack
-- Python
-- pandas and NumPy
-- scikit-learn
-- XGBoost
-- SciPy (ARFF dataset loading)
-- joblib (model persistence)
-- Matplotlib / Seaborn (exploratory analysis and plots)
-- Jupyter Notebook
-- tldextract (domain parsing experiment)
-A Streamlit interface has been considered as a lightweight demonstration
-interface, but it should be listed as implemented only after it has
-actually been built and tested.
-10. Repository Structure
-The following is the intended/working project organization; filenames
-may vary as development continues.
+Confusion matrix
+Rows represent actual classes; columns represent predicted classes.
+Actual / Predicted	Legitimate	Phishing
+Legitimate	1,150	108
+Phishing	19	1,001
+
+
+Interpretation
+- 1,150 legitimate samples were correctly classified.
+- 1,001 phishing samples were correctly classified.
+- 108 legitimate samples were incorrectly flagged as phishing.
+- 19 phishing samples were incorrectly classified as legitimate.
+The model achieved a phishing recall of 98.14% on this test partition.
+[!NOTE]
+The test partition had been used in earlier exploratory threshold comparisons before the final validation-selected threshold was evaluated. These figures should therefore be described as development results, not as a fully untouched independent benchmark. They measure the trained model on precomputed dataset features and do not establish equivalent performance for the live URL extraction pipeline.
+
+🔍 SHAP Explainability
+PhishGuard integrates SHAP (SHapley Additive exPlanations) to show which input features contributed most strongly to a model prediction.
+
+The application displays:
+- The five strongest feature contributions.
+- SHAP contribution values.
+- Whether a contribution pushes the explained prediction toward or away from phishing.
+SHAP explanations describe how the model used its inputs. They do not prove that a feature caused a website to be malicious or safe. Explanations should also be interpreted cautiously when some inputs contain fallback values.
+🖥️ Streamlit Application
+The web interface is implemented in app.py.
+Application capabilities
+- Website URL input.
+- Scan button and progress indicator.
+- Phishing or legitimate classification.
+- Phishing-probability display.
+- Security messaging for potentially phishing websites.
+- SHAP feature-contribution display.
+- Warning when fallback values are used.
+- Expandable list of unavailable features.
+Application workflow
+User enters URL
+      |
+      v
+Streamlit Interface
+      |
+      v
+URL / Webpage Feature Extraction
+      |
+      v
+Handle Unavailable Features
+      |
+      v
+Arrange 30 Features in Training Order
+      |
+      v
+XGBoost Prediction
+      |
+      +----------------------+
+      |                      |
+      v                      v
+Phishing Probability    SHAP Explanation
+      |                      |
+      +-----------+----------+
+                  |
+                  v
+          Display Scan Results
+🛠️ Technology Stack
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/XGBoost-FF6600?style=for-the-badge&logo=xgboost&logoColor=white" alt="XGBoost">
+  <img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Scikit-learn">
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/SHAP-8A2BE2?style=for-the-badge" alt="SHAP">
+  <img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas">
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy">
+  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git">
+  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
+</p>Category	Tools
+Programming	Python
+Machine learning	XGBoost, Scikit-learn
+Data processing	Pandas, NumPy
+Explainable AI	SHAP
+Web application	Streamlit
+URL processing	urllib, ipaddress, re, tldextract
+HTML parsing	BeautifulSoup
+HTTP requests	Requests
+Domain information	Python-WHOIS
+Model persistence	Joblib
+Development	Jupyter Notebook, VS Code
+Version control	Git, GitHub
+
+
+📁 Project Structure
 PhishGuard/
+│
 ├── data/
 │   └── raw/
 │       └── phishing_websites.arff
+│
 ├── models/
 │   ├── phishguard_final.pkl
+│   ├── feature_fallbacks.pkl
 │   └── phishguard_threshold.pkl
+│
 ├── notebooks/
-│   ├── exploratory_analysis_and_model_training.ipynb
-│   ├── 09_URL_Feature_Extraction.ipynb
-│   └── 02_URL_Model_Finalization.ipynb
+│   ├── 04_Model_Training.ipynb
+│   ├── 08_Final_Model_Selection.ipynb
+│   └── other_experiment_notebooks.ipynb
+│
 ├── src/
 │   └── url_feature_extractor.py
-├── README.md
-└── requirements.txt
-This is a representative structure based on the project workflow. Update
-it to match the actual repository before publishing.
-11. Setup
-Clone the repository
+│
+├── predict.py
+├── app.py
+├── architecture.md
+├── requirements.txt
+└── README.md
+Update this tree to match the files actually committed to the repository. In particular, include phishguard_threshold.pkl only if that artifact exists in your project.
+⚙️ Installation and Setup
+1. Clone the repository
 git clone <YOUR_REPOSITORY_URL>
 cd PhishGuard
-Create and activate a virtual environment
-Windows:
+2. Create a virtual environment
+Windows
 python -m venv .venv
 .venv\Scripts\activate
-macOS / Linux:
+macOS / Linux
 python3 -m venv .venv
 source .venv/bin/activate
-Install dependencies
-If a requirements.txt file is available:
+3. Install dependencies
 pip install -r requirements.txt
-Otherwise, install the core packages:
-pip install pandas numpy scikit-learn xgboost scipy joblib matplotlib seaborn tldextract jupyter
-12. Current Usage
-The trained model can currently be loaded for notebook-based evaluation
-when the model artifact and the correctly ordered 30-feature input
-matrix are available:
-import joblib
+If requirements.txt is not yet available, install the packages directly:
+pip install pandas numpy scikit-learn xgboost
+pip install streamlit shap joblib
+pip install requests beautifulsoup4 python-whois
+pip install tldextract scipy matplotlib seaborn
+4. Verify required files
+Ensure the following files are available:
+models/phishguard_final.pkl
+models/feature_fallbacks.pkl
+src/url_feature_extractor.py
+predict.py
+app.py
+5. Run the prediction script
+python predict.py
+6. Launch the Streamlit application
+python -m streamlit run app.py
+Open the local address shown in the terminal, normally:
+http://localhost:8501
+🧭 Current Project Status
+Component	Status
+Dataset exploration and preprocessing	Completed
+Model comparison and training	Completed
+30-feature XGBoost model	Completed
+Model saving and loading	Completed
+URL feature extraction module	Implemented; requires further validation
+WHOIS domain information	Implemented
+Prediction pipeline	Implemented
+Fallback-value handling	Implemented
+Streamlit interface	Implemented
+SHAP explainability	Implemented
+Live pipeline validation	Further testing required
+README and architecture documentation	In progress
+GitHub final cleanup	Pending
 
-model = joblib.load("models/phishguard_final.pkl")
-print(type(model).__name__)
-print("Expected feature count:", model.n_features_in_)
-Expected model type: XGBClassifier
-Expected feature count: 30
 
-A complete command-line or web application for arbitrary URL input is
-not yet available. Do not pass a partially populated feature dictionary
-to the model.
-13. Limitations
-- The training data contains engineered features rather than raw live
-  URLs.
-- The full 30-feature URL extraction pipeline is incomplete.
-- Some features depend on webpage inspection or external data
-  providers.
-- The nine-feature URL-only experiment has limited test performance.
-- The primary model's reported test partition was previously explored
-  during threshold experimentation.
-- Dataset performance does not guarantee performance on current,
-  unseen phishing campaigns.
-- A prediction should be treated as an indicator, not proof that a
-  website is safe or malicious.
-14. Future Scope
-- Complete and validate extraction of all feasible features.
-- Define safe handling for features that require external data or
-  cannot be obtained.
-- Evaluate on a fresh, time-separated dataset of real URLs.
-- Build a Streamlit interface for URL submission and prediction.
-- Add clear probability/risk communication and model explanations.
-- Add robust error handling, logging, and safe network-fetching
-  controls.
-- Monitor model drift and retrain using newer, carefully labelled
-  data.
-15. Responsible Use
-PhishGuard is an academic project and research prototype. It must not be
-treated as a replacement for browser security warnings, security
-software, or professional security review. Do not enter credentials into
-suspicious websites to test them. Any future webpage-fetching component
-should use strict timeouts, redirect limits, network restrictions, and
-protections against server-side request forgery (SSRF).
-16. Acknowledgement
-Dataset: UCI Machine Learning Repository, Phishing Websites dataset.
-Please retain the dataset's required attribution and follow its stated
-terms of use when redistributing data.
-Maintainer: Khyati Sharma
-Institution: Shoolini University
-Academic Year: 2026-27
+🚀 Future Scope
+- Integrate reliable domain reputation and threat-intelligence sources.
+- Improve extraction of all 30 features.
+- Reduce dependence on training-data fallback values.
+- Evaluate the live pipeline on a fresh, independently labelled URL dataset.
+- Improve risk communication and SHAP visualizations.
+- Add scan history and downloadable reports.
+- Introduce robust logging and error handling.
+- Add safe network-fetching controls.
+- Monitor model drift and retrain using newer labelled data.
+⚠️ Limitations and Responsible Use
+PhishGuard is an academic research prototype developed for educational and demonstration purposes.
+- Some model inputs are currently populated using fallback values.
+- WHOIS, DNS, and webpage requests can fail because of network restrictions or unavailable records.
+- The offline test metrics do not represent validated live-URL performance.
+- Current phishing campaigns may differ from the examples in the training dataset.
+- A legitimate classification does not guarantee website safety.
+- A phishing classification is a model assessment, not definitive proof of malicious activity.
+Do not use PhishGuard as a replacement for browser security warnings, antivirus software, or professional security review.
+
+Any future webpage-fetching functionality should implement strict timeouts, redirect limits, network restrictions, and protections against server-side request forgery (SSRF).
+🙏 Acknowledgements
+- Dataset: UCI Machine Learning Repository — Phishing Websites
+- XGBoost: Machine-learning classification.
+- Scikit-learn: Model evaluation and preprocessing.
+- SHAP: Explainable AI.
+- Streamlit: Interactive web application.
+- Python open-source ecosystem: Data processing, URL analysis, and webpage inspection.
+Please follow the dataset's attribution and usage terms when redistributing it.
+👩‍💻 Author
+Khyati Sharma
+B.Tech — Artificial Intelligence
+Shoolini University
+Academic Year: 2026–27
+
+Project: PhishGuard — AI-Powered Phishing Website Detection
+<p align="center">
+  <b>Built with Python, Machine Learning, and Explainable AI. 🛡️</b>
+</p>
